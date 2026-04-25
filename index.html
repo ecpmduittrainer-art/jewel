@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite Jewels</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background:#fff8f0;
+}
+
+/* Navbar */
+.navbar {
+  background: linear-gradient(to right,#000,#d4af37);
+}
+
+/* Hero */
+.hero {
+  height: 85vh;
+  background: url('https://images.pexels.com/photos/265906/pexels-photo-265906.jpeg') center/cover;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+}
+.hero h1 {
+  font-family: 'Playfair Display';
+  font-size: 4rem;
+}
+
+/* Cards */
+.card {
+  border:none;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  transition:0.3s;
+}
+.card:hover {
+  transform:translateY(-10px);
+}
+.card img {
+  height:300px;
+  object-fit:cover;
+}
+
+/* Buttons */
+.btn-gold {
+  background:#d4af37;
+  color:white;
+}
+
+/* Box */
+.box {
+  background:white;
+  padding:25px;
+  border-radius:15px;
+}
+
+/* Sections */
+.section { display:none; }
+.active { display:block; }
+
+/* Footer */
+.footer {
+  background:black;
+  color:white;
+  padding:30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark">
+<div class="container">
+  <span class="navbar-brand fw-bold">Elite Jewels</span>
+  <div>
+    <button class="btn btn-light" onclick="show('home')">Home</button>
+    <button class="btn btn-light" onclick="show('shop')">Shop</button>
+    <button class="btn btn-warning" onclick="show('cart')">Cart</button>
+    <button class="btn btn-danger" onclick="show('wishlist')">❤</button>
+  </div>
+</div>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="hero">
+    <div>
+      <h1>Luxury Jewelry</h1>
+      <p>Shine with Elegance</p>
+      <button class="btn btn-light" onclick="show('shop')">Shop Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div id="shop" class="section container mt-5">
+  <h2 class="text-center mb-4">Our Collection</h2>
+
+  <input class="form-control mb-4" placeholder="Search jewelry..." onkeyup="search(this.value)">
+
+  <div class="row" id="products"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="section container mt-5">
+  <div class="box">
+    <h3>Cart</h3>
+    <div id="cartList"></div>
+    <h4>Total: ₹<span id="total"></span></h4>
+  </div>
+</div>
+
+<!-- WISHLIST -->
+<div id="wishlist" class="section container mt-5">
+  <div class="box">
+    <h3>Wishlist</h3>
+    <div id="wishList"></div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer mt-5 text-center">
+  <h4>Elite Jewels</h4>
+  <p>Luxury that lasts forever</p>
+  <p>📧 elitejewels@gmail.com | 📞 +91 98765 43210</p>
+</footer>
+
+<script>
+let products = [
+ {name:"Gold Necklace", price:12000, img:"https://images.pexels.com/photos/1927259/pexels-photo-1927259.jpeg"},
+ {name:"Diamond Ring", price:25000, img:"https://images.pexels.com/photos/1454171/pexels-photo-1454171.jpeg"},
+ {name:"Gold Earrings", price:8000, img:"https://images.pexels.com/photos/1443226/pexels-photo-1443226.jpeg"}
+];
+
+let cart = [];
+let wishlist = [];
+
+// Navigation
+function show(id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ loadCart();
+ loadWishlist();
+}
+
+// Load Products
+function loadProducts(list){
+ let c=document.getElementById("products");
+ c.innerHTML="";
+ list.forEach(p=>{
+   c.innerHTML+=`
+   <div class="col-md-4">
+     <div class="card">
+       <img src="${p.img}">
+       <div class="card-body text-center">
+         <h5>${p.name}</h5>
+         <p>₹${p.price}</p>
+         <button onclick="addCart('${p.name}',${p.price},'${p.img}')" class="btn btn-gold">Cart</button>
+         <button onclick="addWish('${p.name}',${p.price},'${p.img}')" class="btn btn-danger">❤</button>
+       </div>
+     </div>
+   </div>`;
+ });
+}
+
+// Search
+function search(v){
+ loadProducts(products.filter(p=>p.name.toLowerCase().includes(v.toLowerCase())));
+}
+
+// Cart
+function addCart(n,p,i){ cart.push({name:n,price:p,img:i}); }
+function removeCart(i){ cart.splice(i,1); loadCart(); }
+
+function loadCart(){
+ let list=document.getElementById("cartList");
+ list.innerHTML="";
+ let t=0;
+ cart.forEach((item,i)=>{
+   list.innerHTML+=`
+   <div>
+     <img src="${item.img}" width="80">
+     ${item.name} ₹${item.price}
+     <button onclick="removeCart(${i})">Remove</button>
+   </div>`;
+   t+=item.price;
+ });
+ document.getElementById("total").innerText=t;
+}
+
+// Wishlist
+function addWish(n,p,i){ wishlist.push({name:n,price:p,img:i}); }
+function removeWish(i){ wishlist.splice(i,1); loadWishlist(); }
+
+function loadWishlist(){
+ let list=document.getElementById("wishList");
+ list.innerHTML="";
+ wishlist.forEach((item,i)=>{
+   list.innerHTML+=`
+   <div>
+     <img src="${item.img}" width="80">
+     ${item.name} ₹${item.price}
+     <button onclick="removeWish(${i})">Remove</button>
+   </div>`;
+ });
+}
+
+loadProducts(products);
+</script>
+
+</body>
+</html>
